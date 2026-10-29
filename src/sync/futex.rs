@@ -15,26 +15,31 @@ unsafe impl RawMutex for RawFutex {
 		lock: AtomicU32::new(0),
 	};
 
-	type GuardMarker = GuardSend;
+	type Guard = GuardSend;
 
 	#[inline]
-	fn lock(&self) {
-		while !self.try_lock() {
-			let res = unsafe { futex_wait(&self.lock, FutexFlags::empty(), 1, None) };
-			debug_assert!(matches!(res, Ok(())) || matches!(res, Err(syscalls::Errno::EAGAIN)));
+	fn lock(&self) -> Self::Guard {
+		loop {
+			if let Some(guard) = self.try_lock() {
+				return guard;
+			} else {
+				let res = unsafe { futex_wait(&self.lock, FutexFlags::empty(), 1, None) };
+				debug_assert!(matches!(res, Ok(())) || matches!(res, Err(syscalls::Errno::EAGAIN)));
+			}
 		}
 	}
 
 	#[inline]
-	fn try_lock(&self) -> bool {
+	fn try_lock(&self) -> Option<Self::Guard> {
 		self
 			.lock
 			.compare_exchange(0, 1, Ordering::Acquire, Ordering::Relaxed)
 			.is_ok()
+			.then(Self::Guard::new)
 	}
 
 	#[inline]
-	unsafe fn unlock(&self) {
+	unsafe fn unlock(&self, _guard: Self::Guard) {
 		debug_assert_eq!(self.lock.load(Ordering::SeqCst), 1);
 		self.lock.store(0, Ordering::Release);
 		let res = unsafe { futex_wake(&self.lock, FutexFlags::empty(), 1) };

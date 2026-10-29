@@ -18,7 +18,7 @@ lto = true
 bitflags = "2.13.2"
 const_format = { version = "0.2.36", features = ["assertc"] }
 linux-raw-sys = { version = "0.12.1", default-features = false, features = ["general", "no_std"] }
-lock_api = "0.4.14"
+lock_api = "0.5.0"
 syscalls = { version = "0.8.1", default-features = false }
 
 [dev-dependencies]

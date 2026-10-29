@@ -15,29 +15,38 @@ unsafe impl RawMutex for RawSpinlock {
 		lock: AtomicBool::new(false),
 	};
 
-	type GuardMarker = GuardSend;
+	type Guard = lock_api::GuardSend;
 
 	#[inline]
-	fn lock(&self) {
-		while !self.try_lock() {
-			sched_yield();
+	fn is_locked(&self) -> bool {
+		self.lock.load(Ordering::Relaxed)
+	}
+
+	#[inline]
+	fn lock(&self) -> Self::Guard {
+		loop {
+			if let Some(guard) = self.try_lock() {
+				return guard;
+			} else {
+				sched_yield();
+			}
 		}
 	}
 
 	#[inline]
-	fn try_lock(&self) -> bool {
+	fn try_lock(&self) -> Option<Self::Guard> {
 		self
 			.lock
 			.compare_exchange(false, true, Ordering::Acquire, Ordering::Relaxed)
 			.is_ok()
+			.then(Self::Guard::new)
 	}
 
 	#[inline]
-	unsafe fn unlock(&self) {
+	unsafe fn unlock(&self, _guard: Self::Guard) {
 		self.lock.store(false, Ordering::Release);
 	}
 }
 
-// 3. Export the wrappers. This are the types that your users will actually use.
 pub type Spinlock<T> = lock_api::Mutex<RawSpinlock, T>;
 pub type SpinlockGuard<'a, T> = lock_api::MutexGuard<'a, RawSpinlock, T>;
