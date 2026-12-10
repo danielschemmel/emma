@@ -413,8 +413,8 @@ unsafe impl alloc::alloc::GlobalAlloc for Emma {
 	unsafe fn alloc(&self, layout: core::alloc::Layout) -> *mut u8 {
 		#[cfg(any(feature = "boundary-checks", debug_assertions))]
 		{
-			debug_assert!(layout.size() > 0);
-			debug_assert!(layout.align().is_power_of_two());
+			assert!(layout.size() > 0);
+			assert!(layout.align().is_power_of_two());
 		}
 
 		let layout = layout.pad_to_align();
