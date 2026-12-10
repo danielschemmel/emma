@@ -1,5 +1,4 @@
 [package]
-authors = ["Daniel Schemmel <daniel@schemmel.net"]
 description = "A full-fledged `no_std` and \"no-libc\" capable memory allocator."
 keywords = ["alloc", "allocator", "malloc", "no_std"]
 license = "MIT OR Apache-2.0"
