@@ -10,7 +10,7 @@ static EMMA: DefaultEmma = DefaultEmma::new();
 
 unsafe fn check(objs: &[(NonNull<u8>, Layout)]) {
 	let mut sorted = objs.to_owned();
-	sorted.sort_by(|a, b| a.0.cmp(&b.0));
+	sorted.sort_by_key(|a| a.0);
 	for w in sorted.windows(2) {
 		assert_eq!(w.len(), 2);
 		let l = w[0];
