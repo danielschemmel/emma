@@ -465,11 +465,12 @@ unsafe impl alloc::alloc::GlobalAlloc for Emma {
 		let layout = layout.pad_to_align();
 		let new_layout = unsafe { Layout::from_size_align_unchecked(new_size, layout.align()).pad_to_align() };
 
-		if layout.size() / 8 < NUM_SMALL_OBJECT_BINS {
-			if layout.size() / 8 == new_layout.size() / 8 {
+		let old_small_bin = layout.size().div_ceil(8);
+		if old_small_bin <= NUM_SMALL_OBJECT_BINS {
+			if old_small_bin == new_layout.size().div_ceil(8) {
 				return ptr;
 			}
-		} else {
+		} else if new_layout.size().div_ceil(8) > NUM_SMALL_OBJECT_BINS {
 			let old_bin = powerlaw_bin_from_size(layout.size());
 			if old_bin
 				<= powerlaw_bin_from_size(
