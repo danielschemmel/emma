@@ -92,6 +92,7 @@ static mut THREAD_HEAP: Option<NonNull<Heap>> = None;
 
 #[cfg(feature = "tls")]
 impl Emma {
+	#[inline]
 	fn thread_heap(&self) -> Option<NonNull<Heap>> {
 		unsafe {
 			if let Some(thread_heap) = THREAD_HEAP {
@@ -287,6 +288,7 @@ assertc_eq!(
 assertc_eq!(powerlaw_bins_round_up_size(const_non_zero_usize(4080)).get(), 4096usize);
 
 impl Heap {
+	#[inline]
 	unsafe fn alloc(&mut self, size: NonZero<usize>, alignment: NonZero<usize>) -> *mut u8 {
 		let bin = size.get().div_ceil(8);
 		debug_assert!(bin > 0);
@@ -359,6 +361,7 @@ impl Heap {
 		}
 	}
 
+	#[inline]
 	unsafe fn dealloc(
 		#[cfg(not(feature = "tls"))] &mut self,
 		#[cfg(feature = "tls")] id: HeapId,
@@ -410,6 +413,7 @@ impl Heap {
 }
 
 unsafe impl alloc::alloc::GlobalAlloc for Emma {
+	#[inline]
 	unsafe fn alloc(&self, layout: core::alloc::Layout) -> *mut u8 {
 		#[cfg(any(feature = "boundary-checks", debug_assertions))]
 		{
@@ -537,6 +541,7 @@ unsafe impl alloc::alloc::GlobalAlloc for Emma {
 		new_ptr
 	}
 
+	#[inline]
 	unsafe fn dealloc(&self, ptr: *mut u8, layout: core::alloc::Layout) {
 		#[cfg(any(feature = "boundary-checks", debug_assertions))]
 		{

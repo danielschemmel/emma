@@ -20,6 +20,7 @@ impl HeapManager {
 		Self
 	}
 
+	#[inline]
 	pub unsafe fn acquire_thread_heap(&self) -> Option<NonNull<Heap>> {
 		unsafe { THREAD_HEAPS.lock().acquire_thread_heap() }
 	}
