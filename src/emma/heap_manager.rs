@@ -9,7 +9,7 @@ use syscalls::Errno;
 use super::Heap;
 use crate::mmap::alloc_aligned;
 use crate::sync::Futex;
-use crate::sync::syscalls::FUTEX_OWNER_DIED;
+use crate::sync::syscalls::{FUTEX_OWNER_DIED, FUTEX_WAITERS};
 use crate::sys::Pid;
 
 #[derive(Debug, Default)]
@@ -59,7 +59,7 @@ impl ThreadHeaps {
 			};
 
 			// a robust futex sadly requires a global resource: https://www.man7.org/linux/man-pages/man2/set_robust_list.2.html
-			let tid = thread_lock.load(Ordering::Relaxed);
+			let heap_tid = thread_lock.load(Ordering::Relaxed);
 			match unsafe { crate::sync::syscalls::futex_trylock_pi(thread_lock, crate::sync::syscalls::FutexFlags::PRIVATE) }
 			{
 				Ok(true) => {
@@ -68,9 +68,14 @@ impl ThreadHeaps {
 				}
 				Ok(false) | Err(Errno::EAGAIN) => (),
 				Err(Errno::ESRCH) => {
+					let my_tid = crate::sys::gettid();
 					if thread_lock
-						.compare_exchange(tid, crate::sys::gettid(), Ordering::Acquire, Ordering::Relaxed)
+						.compare_exchange(heap_tid, my_tid, Ordering::Acquire, Ordering::Relaxed)
 						.is_ok()
+						|| (heap_tid & FUTEX_WAITERS == 0
+							&& thread_lock
+								.compare_exchange(heap_tid | FUTEX_WAITERS, my_tid, Ordering::Acquire, Ordering::Relaxed)
+								.is_ok())
 					{
 						return Some(unsafe { thread_heap.byte_add(offset_of!(ThreadHeap, heap)).cast::<Heap>() });
 					}
