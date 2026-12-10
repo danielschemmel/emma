@@ -352,7 +352,7 @@ impl Heap {
 				}
 			} else {
 				let size = (size.get() + 4095) & !4095;
-				unsafe { alloc_aligned(NonZero::new(size).unwrap(), alignment, 3) }
+				unsafe { alloc_aligned(NonZero::new(size).unwrap(), alignment) }
 					.map(|ptr| ptr.as_ptr().cast())
 					.unwrap_or(ptr::null_mut())
 			}

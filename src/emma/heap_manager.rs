@@ -116,7 +116,6 @@ impl ThreadHeaps {
 			alloc_aligned(
 				NonZero::new(size).unwrap(),
 				NonZero::new(align_of::<ThreadHeap>()).unwrap(),
-				3,
 			)?
 			.cast::<ThreadHeap>()
 		};

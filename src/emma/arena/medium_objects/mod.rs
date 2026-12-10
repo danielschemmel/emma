@@ -82,7 +82,6 @@ impl Page {
 			alloc_aligned(
 				NonZero::new(ARENA_SIZE as usize).unwrap(),
 				NonZero::new(ARENA_SIZE as usize).unwrap(),
-				3,
 			)?
 		};
 
