@@ -10,6 +10,9 @@
 #![cfg_attr(not(test), no_std)]
 #![cfg_attr(feature = "tls", feature(thread_local))]
 
+#[cfg(not(target_arch = "x86_64"))]
+compile_error!("Only x86_64 is currently supported.");
+
 extern crate alloc;
 
 mod mmap;
