@@ -5,10 +5,10 @@
 [![Crates.io License](https://img.shields.io/crates/l/emma)](https://github.com/danielschemmel/emma?tab=readme-ov-file#license)
 [![GitHub branch check runs](https://img.shields.io/github/check-runs/danielschemmel/emma/main)](https://github.com/danielschemmel/emma/actions?query=branch%3Amain)
 
-Emma is an EMbeddable Memory Allocator. This means:
+Emma is an EMbeddable Memory Allocator for Linux/x86-64. This means:
 
 - Fully `no_std` compatible.
-- No direct or indirect binary dependencies, not even on `libc`: emma uses raw syscalls instead. Note that your rustc target may depend on `libc` - use the [`x86_64-unknown-linux-unknown` target](https://doc.rust-lang.org/rustc/platform-support/x86_64-unknown-linux-none.html), with which emma is compatible, if you want to avoid this.
+- No direct or indirect binary dependencies, not even on `libc`: emma uses raw syscalls instead. Note that your rustc target may depend on `libc`. if you want to avoid this use the [`x86_64-unknown-linux-unknown` target](https://doc.rust-lang.org/rustc/platform-support/x86_64-unknown-linux-none.html), with which emma is compatible.
 - No usage of any shared resources: Instead of `brk`/`sbrk` to modify the _shared_ data segment, emma only ever maps its own segments using `mmap`.
 
 Emma can coexist with other allocators in the same process.
