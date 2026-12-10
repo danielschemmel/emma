@@ -13,6 +13,9 @@
 #[cfg(not(target_arch = "x86_64"))]
 compile_error!("Only x86_64 is currently supported.");
 
+#[cfg(not(target_os = "linux"))]
+compile_error!("Only Linux is currently supported.");
+
 extern crate alloc;
 
 mod mmap;
