@@ -10,16 +10,18 @@ assertc_eq!(linux_raw_sys::general::__kernel_pid_t::BITS, u32::BITS);
 pub fn getpid() -> Pid {
 	unsafe {
 		let ret = syscalls::syscall!(syscalls::Sysno::getpid);
-		debug_assert!(ret.is_ok());
-		ret.unwrap_unchecked() as Pid
+		// emma assumes that `getpid` always succeeds. Under normal circumstances this is always the case, but, e.g., a
+		// seccomp filter may cause different behavior.
+		ret.expect("Unexpected `getpid` failure") as Pid
 	}
 }
 
 pub fn gettid() -> Tid {
 	unsafe {
 		let ret = syscalls::syscall!(syscalls::Sysno::gettid);
-		debug_assert!(ret.is_ok());
-		ret.unwrap_unchecked() as Tid
+		// emma assumes that `gettid` always succeeds. Under normal circumstances this is always the case, but, e.g., a
+		// seccomp filter may cause different behavior.
+		ret.expect("Unexpected `gettid` failure") as Tid
 	}
 }
 
