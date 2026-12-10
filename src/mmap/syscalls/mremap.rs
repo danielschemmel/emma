@@ -13,7 +13,8 @@ pub unsafe fn mremap_resize(
 		syscalls::Sysno::mremap,
 		address.as_ptr(),
 		old_size.get(),
-		new_size.get()
+		new_size.get(),
+		0
 	)
 	.map(|ret| {
 		debug_assert_eq!(ret as *const c_void, address.as_ptr().cast_const());
