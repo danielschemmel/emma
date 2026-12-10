@@ -15,6 +15,9 @@ A memory allocator always needs more and better tests!
 ## Support Other OSs
 While not currently the target, it would be nice to support other OSs.
 
+## Support Other Architectures
+Especially, arm64. Note that arm64 may already work - but it is not validated at all.
+
 # Ideas
 Interesting ideas that may or may not help.
 
